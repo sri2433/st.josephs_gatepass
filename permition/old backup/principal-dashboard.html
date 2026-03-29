@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass Principal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .welcome-text {
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #1d3b5c;
+            color: #1d3b5c;
+        }
+
+        .btn-outline:hover {
+            background: #1d3b5c;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-success {
+            background: #1d7a4f;
+            color: white;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: #0f5e3a;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+        }
+        .btn-danger:hover {
+            background: #bb2d3b;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Table section */
+        .table-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h2 {
+            color: #1d3b5c;
+            font-size: 1.8rem;
+        }
+
+        .role-badge {
+            background: #1d3b5c;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #f0f2f5;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active {
+            background: #1d3b5c;
+            color: white;
+            border-color: #1d3b5c;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            padding: 12px 8px;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .photo-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d3b5c;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .approval-select {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+
+        .info-note {
+            background: #e7f3ff;
+            border-left: 5px solid #1d3b5c;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        .badge-info {
+            background: #cfe2ff;
+            color: #084298;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="welcome-text">
+                <b>Principal Dashboard</b> · final approval after HOD
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="logoutBtn">Sign out</button>
+            </div>
+        </div>
+
+        <!-- Info note -->
+        <div class="info-note">
+            ⚡ As Principal, you see requests <strong>approved by HOD</strong>. Use dropdown to give final approval/rejection.
+        </div>
+
+        <!-- Table section -->
+        <div class="table-section">
+            <div class="table-header">
+                <h2>📋 Gate Pass requests · Principal view</h2>
+                <!-- <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="waiting">Waiting</button>
+                    <button class="filter-btn" data-filter="approved">Approved</button>
+                    <button class="filter-btn" data-filter="rejected">Rejected</button>
+                </div>
+                <span class="role-badge">PRINCIPAL</span> -->
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Enroll</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Out</th>
+                            <th>In</th>
+                            <th>Date</th>
+                            <th>Reason</th>
+                            <th>HOD status</th>
+                            <th>Principal status</th>
+                            <th>Action (Principal)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ---------- stored requests (shared with student / hod) ----------
+            const STORAGE_REQUESTS = 'gatepassRequests';
+
+            // load or init
+            let requests = [];
+            try {
+                const stored = localStorage.getItem(STORAGE_REQUESTS);
+                requests = stored ? JSON.parse(stored) : [];
+                // ensure every request has hodStatus and principalStatus
+                requests = requests.map(r => ({
+                    ...r,
+                    hodStatus: r.hodStatus || 'waiting',
+                    principalStatus: r.principalStatus || 'waiting'
+                }));
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+            } catch (e) {
+                requests = [];
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+            }
+
+            // DOM elements
+            const tbody = document.getElementById('tableBody');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            let currentFilter = 'all';   // 'all', 'waiting', 'approved', 'rejected'
+
+            // ---------- render table based on filter (only HOD approved requests are relevant) ----------
+            function renderTable() {
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                // Base: only requests that have hodStatus = 'approved' (principal only sees those)
+                let hodApprovedRequests = requests.filter(r => r.hodStatus === 'approved');
+
+                // Further filter by principalStatus if needed
+                let filtered = hodApprovedRequests;
+                if (currentFilter === 'waiting') {
+                    filtered = hodApprovedRequests.filter(r => r.principalStatus === 'waiting');
+                } else if (currentFilter === 'approved') {
+                    filtered = hodApprovedRequests.filter(r => r.principalStatus === 'approved');
+                } else if (currentFilter === 'rejected') {
+                    filtered = hodApprovedRequests.filter(r => r.principalStatus === 'rejected');
+                }
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="12" class="empty-state">No requests match the filter (only HOD-approved requests are shown).</td></tr>`;
+                    return;
+                }
+
+                filtered.forEach((req, idx) => {
+                    // find original index for update
+                    const originalIndex = requests.findIndex(r => r.id === req.id);
+                    if (originalIndex === -1) return; // safety
+
+                    const row = document.createElement('tr');
+
+                    // ---------- Photo cell ----------
+                    const photoCell = document.createElement('td');
+                    const photoDiv = document.createElement('div');
+                    photoDiv.className = 'photo-thumb';
+                    if (req.photoBase64 && req.photoBase64.startsWith('data:image')) {
+                        photoDiv.style.backgroundImage = `url('${req.photoBase64}')`;
+                        photoDiv.innerText = '';
+                    } else {
+                        photoDiv.style.backgroundImage = 'none';
+                        photoDiv.innerText = req.fullName ? req.fullName.charAt(0).toUpperCase() : '👤';
+                    }
+                    photoCell.appendChild(photoDiv);
+
+                    // ---------- Data cells (safe fallback) ----------
+                    const nameCell = `<td>${req.fullName || '—'}</td>`;
+                    const enrollCell = `<td>${req.enrollNo || '—'}</td>`;
+                    const phoneCell = `<td>${req.phone || '—'}</td>`;
+                    const emailCell = `<td>${req.mail || '—'}</td>`;
+                    const outCell = `<td>${req.outTime || '—'}</td>`;
+                    const inCell = `<td>${req.inTime || '—'}</td>`;
+                    const dateCell = `<td>${req.date || '—'}</td>`;
+                    const reasonCell = `<td>${req.reason || '—'}</td>`;
+
+                    // HOD status cell (read-only, with badge)
+                    const hodStatus = req.hodStatus || 'waiting';
+                    let hodClass = 'status-badge';
+                    if (hodStatus === 'approved') hodClass += ' status-approved';
+                    else if (hodStatus === 'rejected') hodClass += ' status-rejected';
+                    const hodStatusCell = `<td><span class="${hodClass}">${hodStatus}</span></td>`;
+
+                    // Principal status cell (dynamic)
+                    const principalStatus = req.principalStatus || 'waiting';
+                    let principalClass = 'status-badge';
+                    if (principalStatus === 'approved') principalClass += ' status-approved';
+                    else if (principalStatus === 'rejected') principalClass += ' status-rejected';
+                    const principalStatusCell = `<td><span class="${principalClass}">${principalStatus}</span></td>`;
+
+                    // ---------- Action cell: dropdown + apply button ----------
+                    const actionCell = document.createElement('td');
+                    actionCell.className = 'action-group';
+
+                    // Create dropdown (only for principal to change principalStatus)
+                    const select = document.createElement('select');
+                    select.className = 'approval-select';
+                    select.setAttribute('data-request-id', req.id);
+
+                    const options = ['waiting', 'approved', 'rejected'];
+                    options.forEach(opt => {
+                        const optionEl = document.createElement('option');
+                        optionEl.value = opt;
+                        optionEl.textContent = opt.charAt(0).toUpperCase() + opt.slice(1);
+                        if (opt === principalStatus) optionEl.selected = true;
+                        select.appendChild(optionEl);
+                    });
+
+                    // Apply button
+                    const applyBtn = document.createElement('button');
+                    applyBtn.className = 'btn btn-success btn-sm';
+                    applyBtn.innerText = 'Apply';
+                    applyBtn.onclick = function (e) {
+                        e.preventDefault();
+                        const newStatus = select.value;
+                        if (originalIndex !== -1) {
+                            requests[originalIndex].principalStatus = newStatus;
+                            // No automatic change to hodStatus; keep as approved (already approved by HOD)
+                            // If principal rejects, it's final; if approves, it's final.
+                            localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+                            renderTable();  // re-render with updated data and maintain filter
+                        }
+                    };
+
+                    actionCell.appendChild(select);
+                    actionCell.appendChild(applyBtn);
+
+                    // assemble row
+                    row.appendChild(photoCell);
+                    row.insertAdjacentHTML('beforeend',
+                        nameCell + enrollCell + phoneCell + emailCell + outCell + inCell + dateCell + reasonCell + hodStatusCell + principalStatusCell
+                    );
+                    row.appendChild(actionCell);
+                    tbody.appendChild(row);
+                });
+            }
+
+            // ---------- filter change ----------
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.getAttribute('data-filter');
+                    renderTable();
+                });
+            });
+
+            // ---------- logout ----------
+            logoutBtn.addEventListener('click', () => {
+                window.location.href = 'index.html';  // back to main login
+            });
+
+            // ---------- initial render ----------
+            renderTable();
+
+            // Optional: listen to storage changes from other tabs (if any)
+            window.addEventListener('storage', function (e) {
+                if (e.key === STORAGE_REQUESTS) {
+                    try {
+                        requests = JSON.parse(e.newValue) || [];
+                        requests = requests.map(r => ({
+                            ...r,
+                            hodStatus: r.hodStatus || 'waiting',
+                            principalStatus: r.principalStatus || 'waiting'
+                        }));
+                        renderTable();
+                    } catch (ex) { }
+                }
+            });
+
+        })();
+    </script>
+</body>
+
+</html>

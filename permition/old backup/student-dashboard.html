@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass - Students</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text {
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #1d3b5c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2a4f77;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #1d3b5c;
+            color: #1d3b5c;
+        }
+
+        .btn-outline:hover {
+            background: #1d3b5c;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bb2d3b;
+        }
+
+        .btn-success {
+            background: #1d7a4f;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0f5e3a;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-card h2 {
+            margin-bottom: 20px;
+            color: #1d3b5c;
+            font-size: 1.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #1d3b5c;
+            box-shadow: 0 0 0 3px rgba(29,59,92,0.1);
+        }
+
+        /* Photo upload */
+        .photo-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .preview-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .preview-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #e9ecef;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #ddd;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /* Table section */
+        .table-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-header h2 {
+            color: #1d3b5c;
+            font-size: 1.6rem;
+        }
+
+        .role-badge {
+            background: #e9ecef;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #1d3b5c;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #333;
+            padding: 12px 8px;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .status {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .photo-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d3b5c;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="welcome-text" id="dashboardMessage">welcome <b id="dashboardUser"></b></div>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="gatepassBtn">+ Request Gate Pass</button>
+                <button class="btn btn-outline" id="logoutBtn">Sign out</button>
+            </div>
+        </div>
+
+        <!-- Modal Form -->
+        <div class="modal-overlay" id="formOverlay">
+            <div class="modal-card">
+                <h2 id="formTitle">New Gate Pass Request</h2>
+                <div class="form-grid">
+                    <!-- Photo upload -->
+                    <div class="full-width photo-upload">
+                        <span class="form-label">Photo</span>
+                        <div class="preview-row">
+                            <div class="preview-circle" id="livePreviewCircle"></div>
+                            <input type="file" id="photoInput" accept="image/*" class="form-control" style="flex:1;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="fullName" class="form-control" placeholder="John Doe">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Enroll No</label>
+                        <input type="text" id="enrollNo" class="form-control" placeholder="2024CS101">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Phone</label>
+                        <input type="tel" id="phone" class="form-control" placeholder="9876543210">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Email</label>
+                        <input type="email" id="mail" class="form-control" placeholder="student@college.edu">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Out Time</label>
+                        <input type="time" id="outTime" class="form-control">
+                    </div>
+
+                    <div>
+                        <label class="form-label">In Time</label>
+                        <input type="time" id="inTime" class="form-control">
+                    </div>
+
+                    <div>
+                        <label class="form-label">Date</label>
+                        <input type="date" id="passDate" class="form-control">
+                    </div>
+
+                    <div class="full-width">
+                        <label class="form-label">Reason</label>
+                        <textarea id="reason" class="form-control" rows="2" placeholder="Reason for gate pass..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn btn-outline" id="cancelFormBtn">Cancel</button>
+                    <button class="btn btn-primary" id="submitGatepass">Submit Request</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-section">
+            <div class="table-header">
+                <h2>Gate Pass Requests</h2>
+                <span class="role-badge" id="roleBadge">View</span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Enroll</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Out</th>
+                            <th>In</th>
+                            <th>Date</th>
+                            <th>Reason</th>
+                            <th>HOD</th>
+                            <th>Principal</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // User info
+            const urlParams = new URLSearchParams(window.location.search);
+            const enrollParam = urlParams.get('enroll') || 'invalid No';
+            const roleParam = urlParams.get('role') || 'student';
+
+            sessionStorage.setItem('userRole', roleParam);
+            sessionStorage.setItem('userEnroll', enrollParam);
+
+            document.getElementById('dashboardUser').innerText = enrollParam;
+            document.getElementById('dashboardMessage').innerHTML = `welcome <b>${enrollParam}</b> · ${roleParam}`;
+            document.getElementById('roleBadge').innerText = roleParam;
+
+            // Modal elements
+            const overlay = document.getElementById('formOverlay');
+            const gatepassBtn = document.getElementById('gatepassBtn');
+            const cancelFormBtn = document.getElementById('cancelFormBtn');
+            const submitBtn = document.getElementById('submitGatepass');
+            const formTitle = document.getElementById('formTitle');
+
+            // Photo preview
+            const photoInput = document.getElementById('photoInput');
+            const previewCircle = document.getElementById('livePreviewCircle');
+
+            let editingId = null;
+
+            // Photo preview
+            photoInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        previewCircle.style.backgroundImage = `url('${event.target.result}')`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewCircle.style.backgroundImage = 'none';
+                }
+            });
+
+            // Open modal for new request
+            gatepassBtn.addEventListener('click', () => {
+                editingId = null;
+                formTitle.innerText = 'New Gate Pass Request';
+                submitBtn.innerText = 'Submit Request';
+                overlay.style.display = 'flex';
+                document.getElementById('enrollNo').value = enrollParam;
+                
+                // Reset form
+                ['fullName','phone','mail','outTime','inTime','passDate','reason'].forEach(id => 
+                    document.getElementById(id).value = ''
+                );
+                previewCircle.style.backgroundImage = 'none';
+                photoInput.value = '';
+            });
+
+            cancelFormBtn.addEventListener('click', () => {
+                overlay.style.display = 'none';
+                editingId = null;
+            });
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.style.display = 'none';
+                    editingId = null;
+                }
+            });
+
+            // LocalStorage
+            const STORAGE_REQUESTS = 'gatepassRequests';
+            let requests = [];
+
+            try {
+                const stored = localStorage.getItem(STORAGE_REQUESTS);
+                requests = stored ? JSON.parse(stored) : [];
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+            } catch (e) {
+                requests = [];
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+            }
+
+            // Render table
+            function renderTable() {
+                const tbody = document.getElementById('tableBody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                const currentRole = sessionStorage.getItem('userRole') || 'student';
+
+                if (requests.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="12" class="empty-state">No requests yet. Click "+ Request Gate Pass" to create one.</td></tr>`;
+                    return;
+                }
+
+                requests.forEach((req, index) => {
+                    const row = document.createElement('tr');
+
+                    // Photo
+                    const photoCell = document.createElement('td');
+                    const photoDiv = document.createElement('div');
+                    photoDiv.className = 'photo-thumb';
+                    
+                    if (req.photoBase64?.startsWith('data:image')) {
+                        photoDiv.style.backgroundImage = `url('${req.photoBase64}')`;
+                        photoDiv.innerText = '';
+                    } else {
+                        photoDiv.style.backgroundImage = 'none';
+                        photoDiv.innerText = req.fullName ? req.fullName.charAt(0).toUpperCase() : '?';
+                    }
+                    photoCell.appendChild(photoDiv);
+
+                    // Data cells
+                    const fullNameCell = `<td>${req.fullName || ''}</td>`;
+                    const enrollCell = `<td>${req.enrollNo || ''}</td>`;
+                    const phoneCell = `<td>${req.phone || ''}</td>`;
+                    const mailCell = `<td>${req.mail || ''}</td>`;
+                    const outCell = `<td>${req.outTime || ''}</td>`;
+                    const inCell = `<td>${req.inTime || ''}</td>`;
+                    const dateCell = `<td>${req.date || ''}</td>`;
+                    const reasonCell = `<td>${req.reason || ''}</td>`;
+
+                    // Status cells
+                    const hodStatusCell = document.createElement('td');
+                    hodStatusCell.innerHTML = `<span class="status">${req.hodStatus || 'waiting'}</span>`;
+                    
+                    const principalStatusCell = document.createElement('td');
+                    principalStatusCell.innerHTML = `<span class="status">${req.principalStatus || 'waiting'}</span>`;
+
+                    // Actions cell
+                    const actionCell = document.createElement('td');
+                    actionCell.className = 'action-group';
+                    
+                    // Edit button
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-warning btn-sm';
+                    editBtn.innerText = 'Edit';
+                    editBtn.onclick = (e) => {
+                        e.preventDefault();
+                        editRequest(index);
+                    };
+                    actionCell.appendChild(editBtn);
+
+                    // Delete button
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-danger btn-sm';
+                    deleteBtn.innerText = 'Delete';
+                    deleteBtn.onclick = (e) => {
+                        e.preventDefault();
+                        if (confirm('Delete this request?')) {
+                            deleteRequest(index);
+                        }
+                    };
+                    actionCell.appendChild(deleteBtn);
+
+                    // Approve/Reject for HOD/Principal
+                    if (currentRole === 'hod' || currentRole === 'principal') {
+                        const approveBtn = document.createElement('button');
+                        approveBtn.className = 'btn btn-success btn-sm';
+                        approveBtn.innerText = 'Approve';
+                        approveBtn.onclick = () => updateStatus(index, currentRole, 'approved');
+
+                        const rejectBtn = document.createElement('button');
+                        rejectBtn.className = 'btn btn-danger btn-sm';
+                        rejectBtn.innerText = 'Reject';
+                        rejectBtn.onclick = () => updateStatus(index, currentRole, 'rejected');
+
+                        actionCell.appendChild(approveBtn);
+                        actionCell.appendChild(rejectBtn);
+                    }
+
+                    row.appendChild(photoCell);
+                    row.insertAdjacentHTML('beforeend', fullNameCell + enrollCell + phoneCell + mailCell + outCell + inCell + dateCell + reasonCell);
+                    row.appendChild(hodStatusCell);
+                    row.appendChild(principalStatusCell);
+                    row.appendChild(actionCell);
+
+                    tbody.appendChild(row);
+                });
+            }
+
+            // Edit function
+            function editRequest(index) {
+                const req = requests[index];
+                editingId = req.id;
+                
+                document.getElementById('fullName').value = req.fullName || '';
+                document.getElementById('enrollNo').value = req.enrollNo || '';
+                document.getElementById('phone').value = req.phone || '';
+                document.getElementById('mail').value = req.mail || '';
+                document.getElementById('outTime').value = req.outTime || '';
+                document.getElementById('inTime').value = req.inTime || '';
+                document.getElementById('passDate').value = req.date || '';
+                document.getElementById('reason').value = req.reason || '';
+                
+                if (req.photoBase64?.startsWith('data:image')) {
+                    previewCircle.style.backgroundImage = `url('${req.photoBase64}')`;
+                }
+                
+                formTitle.innerText = 'Edit Gate Pass Request';
+                submitBtn.innerText = 'Update Request';
+                overlay.style.display = 'flex';
+            }
+
+            // Delete function
+            function deleteRequest(index) {
+                requests.splice(index, 1);
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+                renderTable();
+            }
+
+            // Update status
+            function updateStatus(index, role, decision) {
+                if (role === 'hod') requests[index].hodStatus = decision;
+                else if (role === 'principal') requests[index].principalStatus = decision;
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+                renderTable();
+            }
+
+            // Submit form
+            submitBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                let photoBase64 = '';
+                const bgImage = previewCircle.style.backgroundImage;
+                if (bgImage && bgImage.startsWith('url("data:image')) {
+                    const match = bgImage.match(/url\(["']?(.*?)["']?\)/);
+                    if (match) photoBase64 = match[1];
+                }
+
+                const formData = {
+                    id: editingId || Date.now().toString(),
+                    photoBase64: photoBase64,
+                    fullName: document.getElementById('fullName').value.trim(),
+                    enrollNo: document.getElementById('enrollNo').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    mail: document.getElementById('mail').value.trim(),
+                    outTime: document.getElementById('outTime').value,
+                    inTime: document.getElementById('inTime').value,
+                    date: document.getElementById('passDate').value,
+                    reason: document.getElementById('reason').value.trim(),
+                    hodStatus: 'waiting',
+                    principalStatus: 'waiting'
+                };
+
+                // Validate
+                if (!formData.fullName || !formData.enrollNo || !formData.outTime || !formData.inTime || !formData.date) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+
+                if (editingId) {
+                    const index = requests.findIndex(r => r.id === editingId);
+                    if (index !== -1) {
+                        formData.hodStatus = requests[index].hodStatus;
+                        formData.principalStatus = requests[index].principalStatus;
+                        requests[index] = formData;
+                        alert('Request updated');
+                    }
+                } else {
+                    requests.push(formData);
+                    alert('Request submitted');
+                }
+
+                localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests));
+                overlay.style.display = 'none';
+                editingId = null;
+                renderTable();
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            // Initial render
+            renderTable();
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gate Pass Login</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body{
+min-height:100vh;
+background:#f5f7fb;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.card{
+background:white;
+width:450px;
+padding:35px 30px;
+border-radius:16px;
+box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+
+h2{
+font-size:28px;
+color:#1d3b5c;
+margin-bottom:5px;
+}
+
+.subhead{
+color:#666;
+font-size:14px;
+margin-bottom:25px;
+border-bottom:1px solid #eee;
+padding-bottom:15px;
+}
+
+.role-group{
+display:flex;
+gap:10px;
+margin-bottom:25px;
+}
+
+.role-btn{
+flex:1;
+background:#f0f2f5;
+border:1px solid #ddd;
+padding:12px;
+border-radius:8px;
+font-weight:600;
+cursor:pointer;
+}
+
+.role-btn.active{
+background:#1d3b5c;
+color:white;
+border-color:#1d3b5c;
+}
+
+.form-group{
+margin-bottom:20px;
+}
+
+label{
+display:block;
+font-size:14px;
+font-weight:600;
+margin-bottom:6px;
+}
+
+input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #ddd;
+font-size:15px;
+}
+
+input:focus{
+border-color:#1d3b5c;
+box-shadow:0 0 0 3px rgba(29,59,92,0.1);
+outline:none;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:8px;
+font-weight:600;
+background:#1d3b5c;
+color:white;
+cursor:pointer;
+}
+
+.link-text{
+text-align:center;
+margin-top:15px;
+font-size:14px;
+}
+
+.link-text a{
+color:#1d3b5c;
+font-weight:600;
+text-decoration:none;
+}
+
+.error{
+color:red;
+font-size:12px;
+margin-top:4px;
+}
+
+.hidden{
+display:none;
+}
+
+.otp-row{
+display:flex;
+gap:10px;
+}
+
+.send-btn{
+padding:10px;
+border-radius:8px;
+border:1px solid #1d3b5c;
+background:white;
+cursor:pointer;
+font-weight:600;
+color:#1d3b5c;
+}
+
+#otpDisplay{
+margin-top:8px;
+color:green;
+font-weight:600;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>🔐 Gate Pass</h2>
+<div class="subhead">Student / Staff Login</div>
+
+<div class="role-group">
+<button class="role-btn active" id="studentBtn">Student</button>
+<button class="role-btn" id="staffBtn">Staff</button>
+</div>
+
+<!-- LOGIN FORM -->
+
+<div id="loginForm">
+
+<div class="form-group">
+<label id="idLabel">Enrollment Number</label>
+<input type="text" id="loginId">
+<div class="error" id="loginIdError"></div>
+</div>
+
+<div class="form-group">
+
+<label id="secretLabel">OTP</label>
+
+<div class="otp-row">
+<input type="text" id="loginSecret">
+<button class="send-btn" id="sendOtpBtn">Send OTP</button>
+</div>
+
+<div id="otpDisplay"></div>
+<div class="error" id="loginSecretError"></div>
+
+</div>
+
+<button class="btn" id="loginBtn">Login</button>
+
+<div class="link-text">
+New Student? <a href="#" id="showRegister">Register</a>
+</div>
+
+</div>
+
+<!-- REGISTER FORM -->
+
+<div id="registerForm" class="hidden">
+
+<div class="form-group">
+<label>Enrollment Number</label>
+<input type="text" id="regEnroll">
+<div class="error" id="regEnrollError"></div>
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="regEmail">
+<div class="error" id="regEmailError"></div>
+</div>
+
+<div class="form-group">
+<label>Phone</label>
+<input type="text" id="regPhone">
+<div class="error" id="regPhoneError"></div>
+</div>
+
+<button class="btn" id="registerBtn">Register</button>
+
+<div class="link-text">
+Already registered? <a href="#" id="showLogin">Login</a>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const DB="studentDB";
+
+let currentRole="student";
+let generatedOTP=null;
+
+/* STORAGE */
+
+function getDB(){
+return JSON.parse(localStorage.getItem(DB) || "{}");
+}
+
+function saveDB(data){
+localStorage.setItem(DB,JSON.stringify(data));
+}
+
+function setError(id,msg){
+document.getElementById(id).innerText=msg;
+}
+
+function clearErrors(){
+document.querySelectorAll(".error").forEach(e=>e.innerText="");
+}
+
+/* ROLE SWITCH */
+
+studentBtn.onclick=()=>{
+
+currentRole="student";
+
+studentBtn.classList.add("active");
+staffBtn.classList.remove("active");
+
+idLabel.innerText="Enrollment Number";
+secretLabel.innerText="OTP";
+
+sendOtpBtn.style.display="block";
+
+};
+
+staffBtn.onclick=()=>{
+
+currentRole="staff";
+
+staffBtn.classList.add("active");
+studentBtn.classList.remove("active");
+
+idLabel.innerText="Staff ID";
+secretLabel.innerText="OTP";
+
+sendOtpBtn.style.display="block";
+
+otpDisplay.innerText="";
+
+};
+
+/* VIEW SWITCH */
+
+showRegister.onclick=(e)=>{
+
+e.preventDefault();
+
+loginForm.classList.add("hidden");
+registerForm.classList.remove("hidden");
+
+};
+
+showLogin.onclick=(e)=>{
+
+e.preventDefault();
+
+registerForm.classList.add("hidden");
+loginForm.classList.remove("hidden");
+
+};
+
+/* REGISTER */
+
+registerBtn.onclick=()=>{
+
+clearErrors();
+
+let enroll=regEnroll.value.trim();
+let email=regEmail.value.trim();
+let phone=regPhone.value.trim();
+
+if(!enroll){
+setError("regEnrollError","Enter enrollment");
+return;
+}
+
+if(!email){
+setError("regEmailError","Enter email");
+return;
+}
+
+if(!phone){
+setError("regPhoneError","Enter phone");
+return;
+}
+
+let db=getDB();
+
+if(db[enroll]){
+setError("regEnrollError","Already registered");
+return;
+}
+
+db[enroll]={email,phone};
+
+saveDB(db);
+
+alert("Registration successful");
+
+registerForm.classList.add("hidden");
+loginForm.classList.remove("hidden");
+
+};
+
+/* SEND OTP */
+
+sendOtpBtn.onclick=()=>{
+
+clearErrors();
+
+let id=loginId.value.trim();
+
+if(!id){
+setError("loginIdError","Enter ID");
+return;
+}
+
+if(currentRole==="student"){
+
+let db=getDB();
+
+if(!db[id]){
+setError("loginIdError","Enrollment not registered");
+return;
+}
+
+}
+
+/* STAFF LOGIN WILL NOT CHECK DATABASE */
+
+generatedOTP=Math.floor(100000 + Math.random()*900000);
+
+otpDisplay.innerText="Your OTP (testing): "+generatedOTP;
+
+};
+
+/* LOGIN */
+
+loginBtn.onclick=()=>{
+
+clearErrors();
+
+let id=loginId.value.trim();
+let otp=loginSecret.value.trim();
+
+if(!id){
+setError("loginIdError","Enter ID");
+return;
+}
+
+if(!otp){
+setError("loginSecretError","Enter OTP");
+return;
+}
+
+if(otp!=generatedOTP){
+setError("loginSecretError","Invalid OTP");
+return;
+}
+
+if(currentRole==="student"){
+
+localStorage.setItem("studentLogin",id);
+window.location.href="student-dashboard.html";
+
+}else{
+
+localStorage.setItem("staffLogin",id);
+window.location.href="staff-dashboard.html";
+
+}
+
+};
+
+</script>
+
+</body>
+</html>
